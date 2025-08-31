@@ -4,8 +4,45 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title><%= htmlWebpackPlugin.options.title %></title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        background: #000;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        font-family: "Courier New", monospace;
+        overflow: hidden;
+      }
+
+      #blackhole-canvas {
+        border: 2px solid #333;
+        background: #000;
+        image-rendering: pixelated;
+        image-rendering: -moz-crisp-edges;
+        image-rendering: crisp-edges;
+      }
+
+      .info {
+        position: fixed;
+        bottom: 10px;
+        right: 10px;
+        color: #ccc;
+        font-size: 12px;
+        background: rgba(0, 0, 0, 0.8);
+        padding: 10px;
+        border-radius: 5px;
+        z-index: 1000;
+      }
+    </style>
   </head>
   <body>
-    This is the index page!
+    <canvas id="blackhole-canvas"></canvas>
+    <div class="info">
+      3D Black Hole Ray Tracer<br />
+      Real-time gravitational lensing simulation
+    </div>
   </body>
 </html>

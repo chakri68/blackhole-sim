@@ -1,0 +1,78 @@
+:root {
+  --bg-color: #000;
+  --text-color: #fff;
+  --panel-bg: rgba(0, 0, 0, 0.9);
+  --border-color: #333;
+}
+
+html {
+  background-color: var(--bg-color);
+  color: var(--text-color);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  width: 100vw;
+  height: 100vh;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  font-family: "Courier New", monospace;
+  overflow: hidden;
+}
+
+#blackhole-canvas {
+  border: 2px solid var(--border-color);
+  background: var(--bg-color);
+  cursor: grab;
+  image-rendering: pixelated;
+  image-rendering: -moz-crisp-edges;
+  image-rendering: crisp-edges;
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+// Control panel styling
+#control-panel {
+  backdrop-filter: blur(10px);
+
+  h3 {
+    font-size: 14px;
+    margin: 0 0 15px 0;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 5px;
+  }
+
+  select,
+  input[type="range"] {
+    &:focus {
+      outline: 1px solid #4caf50;
+    }
+  }
+
+  input[type="checkbox"] {
+    accent-color: #4caf50;
+  }
+}
+
+// Loading indicator
+.loading {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--text-color);
+  font-size: 18px;
+  z-index: 2000;
+}
+
+#blackhole-canvas {
+  background-color: var(--bg-color);
+  box-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+}
