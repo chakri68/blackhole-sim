@@ -55,13 +55,19 @@ rayTracer.render();
 requestAnimationFrame(animate);
 
 // Add some helpful console messages
-console.log("Black Hole Ray Tracer initialized!");
+console.log("Physics-Based Black Hole Simulator initialized!");
+console.log("Features:");
+console.log("- General Relativity geodesic integration");
+console.log("- Schwarzschild metric spacetime curvature");
+console.log("- Realistic gravitational lensing");
+console.log("- Accretion disk with relativistic effects");
+console.log("");
 console.log("Controls:");
 console.log("- W/A/S/D: Move camera");
 console.log("- Q/E: Move up/down");
 console.log("- Mouse drag: Look around");
 console.log("- Mouse wheel: Zoom");
-console.log("- Use the control panel on the left to adjust settings");
+console.log("- Use the control panel on the left to adjust physics settings");
 
 // Make rayTracer available globally for debugging
 (window as any).rayTracer = rayTracer;

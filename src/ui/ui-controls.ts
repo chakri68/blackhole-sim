@@ -32,7 +32,7 @@ export class UIControls {
 
     // Title
     const title = document.createElement("h3");
-    title.textContent = "Black Hole Ray Tracer";
+    title.textContent = "Physics Black Hole Simulator";
     title.style.margin = "0 0 15px 0";
     title.style.color = "#fff";
     panel.appendChild(title);
@@ -86,17 +86,50 @@ export class UIControls {
     panel.appendChild(speedSection);
 
     // Black hole controls
-    const blackHoleSection = this.createSection("Black Hole");
+    const blackHoleSection = this.createSection("Black Hole Physics");
+    
+    // Physics black hole toggle
+    const physicsToggle = this.createCheckbox(
+      "physics",
+      "Enable Physics-Based Black Hole",
+      true
+    );
+    physicsToggle.addEventListener("change", () => {
+      this.rayTracer.togglePhysicsBlackHole();
+      this.rayTracer.render();
+    });
+    blackHoleSection.appendChild(physicsToggle);
+
+    // Black hole mass slider
+    const massSection = document.createElement("div");
+    massSection.style.marginTop = "10px";
+    const massLabel = document.createElement("div");
+    massLabel.textContent = "Black Hole Mass (Solar Masses)";
+    massLabel.style.cssText = "font-size: 11px; color: #ccc; margin-bottom: 5px;";
+    
+    const massSlider = this.createSlider("mass", 0.1, 10.0, 1.0, 0.1);
+    massSlider.addEventListener("input", (e) => {
+      const target = e.target as HTMLInputElement;
+      this.rayTracer.setBlackHoleMass(parseFloat(target.value));
+      this.rayTracer.render();
+    });
+    
+    massSection.appendChild(massLabel);
+    massSection.appendChild(massSlider);
+    blackHoleSection.appendChild(massSection);
+
+    // Legacy deflection toggle (for comparison)
     const deflectionToggle = this.createCheckbox(
       "deflection",
-      "Enable Gravitational Deflection",
-      true
+      "Enable Legacy Deflection",
+      false
     );
     deflectionToggle.addEventListener("change", () => {
       this.rayTracer.toggleBlackHoleDeflection();
       this.rayTracer.render();
     });
     blackHoleSection.appendChild(deflectionToggle);
+    
     panel.appendChild(blackHoleSection);
 
     // Render button

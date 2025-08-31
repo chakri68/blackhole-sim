@@ -8,6 +8,7 @@ import {
   Plane,
   BlackHole,
 } from "./scene-objects";
+import { PhysicsBlackHole } from "../physics/physics-black-hole";
 
 export interface RayTracerSettings {
   width: number;
@@ -16,6 +17,8 @@ export interface RayTracerSettings {
   backgroundColor: Vector3;
   ambientLight: Vector3;
   enableBlackHoleDeflection: boolean;
+  enablePhysicsBlackHole: boolean;
+  blackHoleMass: number;
 }
 
 export class RayTracer {
@@ -28,6 +31,7 @@ export class RayTracer {
   public settings: RayTracerSettings;
   public objects: SceneObject[] = [];
   public blackHole: BlackHole | null = null;
+  public physicsBlackHole: PhysicsBlackHole | null = null;
 
   constructor(
     canvas: HTMLCanvasElement,
@@ -47,6 +51,8 @@ export class RayTracer {
       backgroundColor: settings.backgroundColor || new Vector3(0, 0, 0), // Pure black background
       ambientLight: settings.ambientLight || new Vector3(0.05, 0.05, 0.05), // Very low ambient light
       enableBlackHoleDeflection: settings.enableBlackHoleDeflection !== false,
+      enablePhysicsBlackHole: settings.enablePhysicsBlackHole !== false,
+      blackHoleMass: settings.blackHoleMass || 1.0 // Mass in solar masses (geometrized units)
     };
 
     // Set canvas size
@@ -82,7 +88,17 @@ export class RayTracer {
       )
     );
 
-    // No other objects for now - clean scene with just the grid
+    // Add physics-based black hole
+    if (this.settings.enablePhysicsBlackHole) {
+      this.physicsBlackHole = new PhysicsBlackHole(
+        this.settings.blackHoleMass,
+        new Vector3(0, 1, 0), // Position slightly above the grid
+        true // Enable accretion disk
+      );
+      
+      // Configure for real-time performance
+      this.physicsBlackHole.setIntegrationParams(0.02, 5000);
+    }
   }
 
   public setResolution(width: number, height: number): void {
@@ -132,35 +148,48 @@ export class RayTracer {
       return this.settings.backgroundColor;
     }
 
-    // No black hole deflection for now - just trace the ray directly
-    const hit = this.findClosestHit(ray);
+    // Use physics-based black hole if enabled
+    if (this.settings.enablePhysicsBlackHole && this.physicsBlackHole) {
+      const blackHoleResult = this.physicsBlackHole.traceRay(ray);
+      
+      if (blackHoleResult.hitEventHorizon) {
+        return new Vector3(0, 0, 0); // Black hole
+      }
+      
+      if (blackHoleResult.color.lengthSquared() > 0) {
+        return blackHoleResult.color; // Hit accretion disk or background
+      }
+      
+      // If black hole didn't affect the ray significantly, continue with normal ray tracing
+    }
 
+    // Normal ray tracing for other objects
+    const hit = this.findClosestHit(ray);
+    
     if (!hit.hit) {
       return this.settings.backgroundColor;
     }
 
-    // Simple lighting calculation
+    // Simple lighting calculation for non-black-hole objects
     let color = hit.color.clone();
-
+    
     // Add minimal ambient lighting to make grid visible
     color = color.add(this.settings.ambientLight);
-
+    
     // Simple directional lighting for the grid lines
     const lightDir = new Vector3(-0.3, -1, -0.3).normalize();
     const lightIntensity = Math.max(0, -hit.normal.dot(lightDir));
     const lightColor = new Vector3(0.8, 0.8, 0.8); // Softer light
-
+    
     color = color.add(lightColor.multiply(lightIntensity * 0.3));
-
+    
     // Clamp color values
     color.x = Math.min(1, Math.max(0, color.x));
     color.y = Math.min(1, Math.max(0, color.y));
     color.z = Math.min(1, Math.max(0, color.z));
-
+    
     return color;
-  }
-
-  private findClosestHit(ray: Ray): HitInfo {
+  }  private findClosestHit(ray: Ray): HitInfo {
     let closestHit: HitInfo = {
       hit: false,
       distance: Infinity,
@@ -205,5 +234,36 @@ export class RayTracer {
   public toggleBlackHoleDeflection(): void {
     this.settings.enableBlackHoleDeflection =
       !this.settings.enableBlackHoleDeflection;
+  }
+
+  public togglePhysicsBlackHole(): void {
+    this.settings.enablePhysicsBlackHole = !this.settings.enablePhysicsBlackHole;
+    
+    if (this.settings.enablePhysicsBlackHole && !this.physicsBlackHole) {
+      this.physicsBlackHole = new PhysicsBlackHole(
+        this.settings.blackHoleMass,
+        new Vector3(0, 1, 0),
+        true
+      );
+      this.physicsBlackHole.setIntegrationParams(0.02, 5000);
+    }
+  }
+
+  public setBlackHoleMass(mass: number): void {
+    this.settings.blackHoleMass = mass;
+    
+    if (this.physicsBlackHole) {
+      // Recreate with new mass
+      this.physicsBlackHole = new PhysicsBlackHole(
+        mass,
+        this.physicsBlackHole.position,
+        this.physicsBlackHole.getAccretionDisk() !== null
+      );
+      this.physicsBlackHole.setIntegrationParams(0.02, 5000);
+    }
+  }
+
+  public getPhysicsBlackHole(): PhysicsBlackHole | null {
+    return this.physicsBlackHole;
   }
 }
