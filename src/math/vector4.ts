@@ -58,26 +58,42 @@ export class Vector4 {
   // Get component by index (0=t, 1=x, 2=y, 3=z)
   getComponent(index: number): number {
     switch (index) {
-      case 0: return this.t;
-      case 1: return this.x;
-      case 2: return this.y;
-      case 3: return this.z;
-      default: throw new Error("Invalid component index");
+      case 0:
+        return this.t;
+      case 1:
+        return this.x;
+      case 2:
+        return this.y;
+      case 3:
+        return this.z;
+      default:
+        throw new Error("Invalid component index");
     }
   }
 
   // Set component by index
   setComponent(index: number, value: number): void {
     switch (index) {
-      case 0: this.t = value; break;
-      case 1: this.x = value; break;
-      case 2: this.y = value; break;
-      case 3: this.z = value; break;
-      default: throw new Error("Invalid component index");
+      case 0:
+        this.t = value;
+        break;
+      case 1:
+        this.x = value;
+        break;
+      case 2:
+        this.y = value;
+        break;
+      case 3:
+        this.z = value;
+        break;
+      default:
+        throw new Error("Invalid component index");
     }
   }
 
   toString(): string {
-    return `Vector4(${this.t.toFixed(3)}, ${this.x.toFixed(3)}, ${this.y.toFixed(3)}, ${this.z.toFixed(3)})`;
+    return `Vector4(${this.t.toFixed(3)}, ${this.x.toFixed(
+      3
+    )}, ${this.y.toFixed(3)}, ${this.z.toFixed(3)})`;
   }
 }

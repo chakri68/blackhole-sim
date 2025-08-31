@@ -87,7 +87,21 @@ export class UIControls {
 
     // Black hole controls
     const blackHoleSection = this.createSection("Black Hole Physics");
-    
+
+    // GPU acceleration toggle (if available)
+    if (this.rayTracer.isGPUAvailable()) {
+      const gpuToggle = this.createCheckbox(
+        "gpu",
+        "Enable GPU Acceleration ⚡",
+        true
+      );
+      gpuToggle.addEventListener("change", () => {
+        this.rayTracer.toggleGPUAcceleration();
+        this.rayTracer.render();
+      });
+      blackHoleSection.appendChild(gpuToggle);
+    }
+
     // Physics black hole toggle
     const physicsToggle = this.createCheckbox(
       "physics",
@@ -105,15 +119,16 @@ export class UIControls {
     massSection.style.marginTop = "10px";
     const massLabel = document.createElement("div");
     massLabel.textContent = "Black Hole Mass (Solar Masses)";
-    massLabel.style.cssText = "font-size: 11px; color: #ccc; margin-bottom: 5px;";
-    
+    massLabel.style.cssText =
+      "font-size: 11px; color: #ccc; margin-bottom: 5px;";
+
     const massSlider = this.createSlider("mass", 0.1, 10.0, 1.0, 0.1);
     massSlider.addEventListener("input", (e) => {
       const target = e.target as HTMLInputElement;
       this.rayTracer.setBlackHoleMass(parseFloat(target.value));
       this.rayTracer.render();
     });
-    
+
     massSection.appendChild(massLabel);
     massSection.appendChild(massSlider);
     blackHoleSection.appendChild(massSection);
@@ -129,8 +144,46 @@ export class UIControls {
       this.rayTracer.render();
     });
     blackHoleSection.appendChild(deflectionToggle);
-    
+
     panel.appendChild(blackHoleSection);
+
+    // Performance section
+    const performanceSection = this.createSection("Performance");
+
+    // Quick preset buttons
+    const presetContainer = document.createElement("div");
+    presetContainer.style.cssText = `
+      margin-bottom: 10px;
+      display: flex;
+      gap: 5px;
+    `;
+
+    const fastButton = this.createButton("Fast Mode", "#28a745");
+    fastButton.addEventListener("click", () => {
+      const resolutionSelect = document.getElementById(
+        "resolution"
+      ) as HTMLSelectElement;
+      if (resolutionSelect) resolutionSelect.value = "400x300";
+      this.rayTracer.setResolution(400, 300);
+      this.rayTracer.toggleGPUAcceleration(); // Enable GPU
+      this.rayTracer.render();
+    });
+
+    const qualityButton = this.createButton("Quality Mode", "#17a2b8");
+    qualityButton.addEventListener("click", () => {
+      const resolutionSelect = document.getElementById(
+        "resolution"
+      ) as HTMLSelectElement;
+      if (resolutionSelect) resolutionSelect.value = "800x600";
+      this.rayTracer.setResolution(800, 600);
+      this.rayTracer.render();
+    });
+
+    presetContainer.appendChild(fastButton);
+    presetContainer.appendChild(qualityButton);
+    performanceSection.appendChild(presetContainer);
+
+    panel.appendChild(performanceSection);
 
     // Render button
     const renderButton = document.createElement("button");
@@ -285,5 +338,31 @@ export class UIControls {
     container.appendChild(labelElement);
 
     return container;
+  }
+
+  private createButton(text: string, color: string): HTMLButtonElement {
+    const button = document.createElement("button");
+    button.textContent = text;
+    button.style.cssText = `
+      padding: 6px 12px;
+      margin: 2px;
+      background: ${color};
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 11px;
+      flex: 1;
+    `;
+
+    button.addEventListener("mouseenter", () => {
+      button.style.filter = "brightness(1.1)";
+    });
+
+    button.addEventListener("mouseleave", () => {
+      button.style.filter = "brightness(1)";
+    });
+
+    return button;
   }
 }

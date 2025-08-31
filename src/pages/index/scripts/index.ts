@@ -2,6 +2,7 @@ import "../styles/index.scss";
 import { RayTracer } from "../../../rendering/ray-tracer";
 import { CameraControls } from "../../../controls/camera-controls";
 import { UIControls } from "../../../ui/ui-controls";
+import { Vector3 } from "../../../math/vector3";
 
 // Get canvas element
 const canvas = document.getElementById("blackhole-canvas") as HTMLCanvasElement;
@@ -14,7 +15,12 @@ const rayTracer = new RayTracer(canvas, {
   width: 800,
   height: 600,
   maxBounces: 3,
+  backgroundColor: new Vector3(0.01, 0.01, 0.05),
+  ambientLight: new Vector3(0.1, 0.1, 0.1),
   enableBlackHoleDeflection: true,
+  enablePhysicsBlackHole: true,
+  enableGPUAcceleration: true,
+  blackHoleMass: 1.0,
 });
 
 // Initialize camera controls

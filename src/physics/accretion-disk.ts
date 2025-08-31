@@ -1,6 +1,6 @@
-import { Vector3 } from '../math/vector3';
-import { Vector4 } from '../math/vector4';
-import { SchwarzschildMetric } from './schwarzschild-metric';
+import { Vector3 } from "../math/vector3";
+import { Vector4 } from "../math/vector4";
+import { SchwarzschildMetric } from "./schwarzschild-metric";
 
 /**
  * Represents an accretion disk around the black hole
@@ -30,28 +30,37 @@ export class AccretionDisk {
    * Check if a position intersects with the accretion disk
    */
   intersects(position: Vector3): boolean {
-    const r = Math.sqrt(position.x * position.x + position.y * position.y + position.z * position.z);
+    const r = Math.sqrt(
+      position.x * position.x +
+        position.y * position.y +
+        position.z * position.z
+    );
     const height = Math.abs(position.y); // Assuming disk is in x-z plane
-    
-    return r >= this.innerRadius && 
-           r <= this.outerRadius && 
-           height <= this.thickness;
+
+    return (
+      r >= this.innerRadius && r <= this.outerRadius && height <= this.thickness
+    );
   }
 
   /**
    * Get the color/temperature at a given position in the disk
    */
   getColorAtPosition(position: Vector3): Vector3 {
-    const r = Math.sqrt(position.x * position.x + position.y * position.y + position.z * position.z);
-    
+    const r = Math.sqrt(
+      position.x * position.x +
+        position.y * position.y +
+        position.z * position.z
+    );
+
     if (!this.intersects(position)) {
       return new Vector3(0, 0, 0);
     }
 
     // Temperature falls off with radius (simplified model)
-    const normalizedRadius = (r - this.innerRadius) / (this.outerRadius - this.innerRadius);
+    const normalizedRadius =
+      (r - this.innerRadius) / (this.outerRadius - this.innerRadius);
     const localTemp = this.temperature * Math.pow(1 - normalizedRadius, 0.75);
-    
+
     // Convert temperature to RGB using blackbody radiation
     return this.temperatureToRGB(localTemp, r);
   }
@@ -59,14 +68,20 @@ export class AccretionDisk {
   /**
    * Convert temperature to RGB color (simplified blackbody radiation)
    */
-  private temperatureToRGB(temperature: number, radiusFromCenter: number): Vector3 {
+  private temperatureToRGB(
+    temperature: number,
+    radiusFromCenter: number
+  ): Vector3 {
     // Normalize temperature to 0-1 range
     const minTemp = 1000;
     const maxTemp = 50000;
-    const t = Math.max(0, Math.min(1, (temperature - minTemp) / (maxTemp - minTemp)));
-    
+    const t = Math.max(
+      0,
+      Math.min(1, (temperature - minTemp) / (maxTemp - minTemp))
+    );
+
     let r, g, b;
-    
+
     if (t < 0.25) {
       // Very hot -> blue-white
       r = 0.5 + t * 2;
@@ -100,22 +115,26 @@ export class AccretionDisk {
    */
   getRedshiftedColor(position: Vector3, velocity: Vector3): Vector3 {
     const baseColor = this.getColorAtPosition(position);
-    
+
     if (baseColor.lengthSquared() === 0) {
       return baseColor;
     }
 
-    const r = Math.sqrt(position.x * position.x + position.y * position.y + position.z * position.z);
-    
+    const r = Math.sqrt(
+      position.x * position.x +
+        position.y * position.y +
+        position.z * position.z
+    );
+
     // Gravitational redshift
     const gravitationalRedshift = this.metric.getRedshiftFactor(r);
-    
+
     // Doppler shift (simplified - assumes orbital motion)
     const orbitalVelocity = Math.sqrt(this.metric.mass / r); // Simplified Keplerian velocity
     const dopplerFactor = 1 + orbitalVelocity * 0.1; // Simplified approximation
-    
+
     const totalShift = gravitationalRedshift * dopplerFactor;
-    
+
     // Apply redshift to color (shift towards red/infrared)
     if (totalShift < 1) {
       // Redshifted - enhance red component, reduce blue
